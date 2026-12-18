@@ -1,0 +1,31 @@
+// DM Environment file for CelestialChaos2.dme.
+// All manual changes should be made outside the BEGIN_ and END_ blocks.
+// New source code should be placed in .dm files: choose File/New --> Code File.
+
+// BEGIN_INTERNALS
+// END_INTERNALS
+// BEGIN_FILE_DIR
+#define FILE_DIR .
+// END_FILE_DIR
+
+// BEGIN_PREFERENCES
+// END_PREFERENCES
+
+// BEGIN_INCLUDE
+#include "AIs.dm"
+#include "battlestuff.dm"
+#include "change.dm"
+#include "EoPs.dm"
+#include "equipment.dm"
+#include "GM.dm"
+#include "Main2.dm"
+#include "moviescenes.dm"
+#include "PlayerManagement.dm"
+#include "pvp.dm"
+#include "skillbook.dm"
+#include "skillprocs.dm"
+#include "skills.dm"
+#include "Verbs.dm"
+#include "map.dmm"
+// END_INCLUDE
+

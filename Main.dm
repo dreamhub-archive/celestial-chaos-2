@@ -1,0 +1,1737 @@
+proc/autostuff()
+	if(reboottime==0)
+		return
+	spawn(reboottime)
+		if(reboottime==0)
+			return
+		autoreboot=1
+		world<<"<b><font color = red>Automatic Reboot Commencing in 30 Seconds"
+		spawn(250)
+			world << "<b><font color = red>World will reboot in 5 seconds!"
+			sleep(10)
+			world << "<b><font color = red>World will reboot in 4 seconds!"
+			sleep(10)
+			world << "<b><font color = red>World will reboot in 3 seconds!"
+			sleep(10)
+			world << "<b><font color = red>World will reboot in 2 seconds!"
+			sleep(10)
+			world << "<b><font color = red>World will reboot in 1 second!"
+			sleep(10)
+			if(autoreboot==1)
+				world.Reboot()
+			else
+				world<<"<b><font color = red>Auto Reboot has been Aborted"
+				autostuff()
+
+world
+	hub="Strai.CelestialChaos2"
+	name="Celestial Chaos 2"
+	status="Beta Testing"
+	World/map_format = TILED_ICON_MAP
+	mob=/mob/player
+	turf=/turf/grass
+	New()
+		if(fexists("worldsave.sav"))
+			var/savefile/W = new("worldsave.sav")
+			W["worldmessage"] >> worldmessage
+			W["statusnote"] >> statusnote
+			W["reboottime"] >> reboottime
+			W["banned"] >> banned
+		autostuff()
+	Del()
+		var/savefile/W = new("worldsave.sav")
+		W["worldmessage"] << worldmessage
+		W["banned"] << banned
+		W["statusnote"] << statusnote
+		W["reboottime"] << reboottime
+
+client
+	script="<STYLE>BODY {background: #191970; color: #D3D3D3}</STYLE>"
+	command_prompt = "Celestial Chaos 2  ©2004-2005 Stray Games"
+	perspective=EYE_PERSPECTIVE
+	preload_rsc = 0
+	Del()
+		if(usr==null||usr.client==null)
+			return
+		for(var/obj/S in usr.client.screen)
+			del S
+		if(usr.autosave==1)
+			if(usr==null||usr.client==null)
+				return
+			usr.overlays-=/obj/selectarrow
+			if(usr.z==2||usr.z==8)
+				if(usr==null||usr.client==null)
+					return
+				if(usr.z==2)
+					usr.hp=round(usr.hp/2)
+					usr.mp=round(usr.mp/2)
+					usr.logedoutinbattle=1
+				usr.lastx=usr.partyleader:lastx
+				usr.lasty=usr.partyleader:lasty
+				usr.lastz=usr.partyleader:lastz
+			else
+				if(usr==null||usr.client==null)
+					return
+				usr.lastx=usr.x
+				usr.lasty=usr.y
+				usr.lastz=usr.z
+			if(usr==null||usr.client==null)
+				return
+			usr.partyleader=usr
+			usr.player2=null
+			usr.player3=null
+			usr.player4=null
+			usr.player5=null
+			usr.player6=null
+			usr.player7=null
+			usr.player8=null
+			usr.pvp1=null
+			usr.pvp2=null
+			usr.pvp3=null
+			usr.pvp4=null
+			usr.pvp5=null
+			usr.pvp6=null
+			usr.pvp7=null
+			usr.pvp8=null
+			usr<<"<b>Auto Save Commencing..."
+			if(usr==null||usr.client==null||usr.partner==null)
+				return
+			else
+				usr.client.save()
+			sleep(5)
+			for(var/mob/M in world)
+				if(M.owner==usr)
+					if(!M.key)
+						M.z=99
+
+mob/player
+
+//Areas
+area
+	link
+		var/xnew=50
+		var/ynew=50
+		var/znew=4
+		density=0
+		layer=9999
+		Entered()
+			sleep(8)
+			usr.loc=locate(src.xnew,src.ynew,src.znew)
+			if(usr.player2!=null)
+				usr.player2:loc=usr.loc
+				if(usr.player3!=null)
+					usr.player3:loc=usr.loc
+					if(usr.player4!=null)
+						usr.player4:loc=usr.loc
+			return
+	opacity
+		density=1
+		opacity=1
+		layer=9999
+	density
+		density=1
+		layer=9999
+		Enter()
+			return
+	battlesetup
+		layer=9999
+		Entered()
+			usr.steps=10
+	monsterarea
+		layer=9999
+		var/monstlvltype="Newbie"
+		var/minmonstlvl=1
+		var/maxmonstlvl=5
+		Entered()
+			usr.monsterleveltype=src.monstlvltype
+			usr.minmonsterlevel=src.minmonstlvl
+			usr.maxmonsterlevel=src.maxmonstlvl
+	battlestart
+		layer=9999
+		Entered()
+			usr.movable=1
+			usr.battleset=1
+			usr.setenemy1=new/mob/enemy/Cave_Golem
+			usr.setenemy2=null
+			usr.setenemy3=null
+			usr.setenemy4=null
+			sleep(5)
+			usr.battlestart()
+	safeswitch
+		outoftown
+			layer=9999
+			var/newx=50
+			var/newy=49
+			var/newz=4
+			var/moviestarter=0
+			var/newsong='World.mid'
+			density=0
+			Entered()
+				if(usr.key)
+					usr.movable=1
+					sleep(8)
+					usr.safe=0
+					usr.loc=locate(src.newx,src.newy,src.newz)
+					if(usr.player2!=null)
+						usr.player2:safe=0
+						usr.player2:loc=usr.loc
+						if(usr.player3!=null)
+							usr.player3:safe=0
+							usr.player3:loc=usr.loc
+							if(usr.player4!=null)
+								usr.player4:safe=0
+								usr.player4:loc=usr.loc
+					if(src.newsong!=null)
+						if(usr.music==1)
+							usr.song=src.newsong
+							usr<<sound(src.newsong,1)
+						if(usr.player2!=null&&usr.player2:music==1)
+							usr.player2:song=src.newsong
+							usr.player2<<sound(src.newsong,1)
+							if(usr.player3!=null&&usr.player3:music==1)
+								usr.player3:song=src.newsong
+								usr.player3<<sound(src.newsong,1)
+								if(usr.player4!=null&&usr.player4:music==1)
+									usr.player4:song=src.newsong
+									usr.player4<<sound(src.newsong,1)
+					usr.movable=0
+					if(src.moviestarter!=0)
+						if(src.moviestarter in usr.moviesseen)
+							return
+		intotown
+			layer=9999
+			var/newx=33
+			var/newy=55
+			var/newz=1
+			var/newsong='world1.mid'
+			var/moviestarter=0
+			density=0
+			Enter()
+				usr.movable=1
+				usr.loc=src
+				sleep(8)
+				usr.safe=1
+				usr.loc=locate(src.newx,src.newy,src.newz)
+				if(usr.player2!=null)
+					usr.player2:safe=1
+					usr.player2:loc=usr.loc
+					if(usr.player3!=null)
+						usr.player3:safe=1
+						usr.player3:loc=usr.loc
+						if(usr.player4!=null)
+							usr.player4:safe=1
+							usr.player4:loc=usr.loc
+				if(src.newsong!=null)
+					if(usr.music==1)
+						usr.song=src.newsong
+						usr<<sound(src.newsong,1)
+					if(usr.player2!=null&&usr.player2:music==1)
+						usr.player2:song=src.newsong
+						usr.player2<<sound(src.newsong,1)
+						if(usr.player3!=null&&usr.player3:music==1)
+							usr.player3:song=src.newsong
+							usr.player3<<sound(src.newsong,1)
+							if(usr.player4!=null&&usr.player4:music==1)
+								usr.player4:song=src.newsong
+								usr.player4<<sound(src.newsong,1)
+				usr.movable=0
+				if(src.moviestarter!=0)
+					if(src.moviestarter in usr.moviesseen)
+						return
+					else
+						if(src.moviestarter=="bridge")
+							usr.brokenbridge()
+
+//Turfs
+turf
+	outsidewindow
+		icon='turfs.dmi'
+		icon_state="swindow"
+		density=1
+	Skill_Book
+		icon='skillbook.bmp'
+		icon_state="0,0"
+		density=1
+		layer=200
+	firetone
+		icon='turfs.dmi'
+		icon_state="firetone"
+		density=0
+		layer=200
+	town_
+		icon='turfs.dmi'
+		icon_state="town1"
+		density=0
+	boat
+		icon='extra.dmi'
+		icon_state="boat"
+		density=1
+	counter
+		icon='turfs.dmi'
+		icon_state="counterleft"
+		density=0
+	counter_
+		icon='turfs.dmi'
+		icon_state="countermid"
+		density=0
+	counter__
+		icon='turfs.dmi'
+		icon_state="counterright"
+		density=0
+	grass
+		icon='turfs.dmi'
+		icon_state="grass"
+		density=0
+	wallendl
+		icon='turfs.dmi'
+		icon_state="wallendl"
+		density=0
+	wallendr
+		icon='turfs.dmi'
+		icon_state="wallendr"
+		density=0
+	caveent
+		icon='turfs.dmi'
+		icon_state="caveent"
+		density=0
+	stairs
+		icon='stairs.bmp'
+		icon_state="0,0"
+		density=0
+		Enter()
+			if(usr.dir==2||usr.dir==1)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==2||usr.dir==1)
+				return 1
+			else
+				return
+	stairs_
+		icon='turfs.dmi'
+		icon_state="stairs"
+		density=0
+	tree
+		icon='tree.bmp'
+		icon_state="0,0"
+		density=1
+		layer=20
+	twinhouse
+		icon='twinhouse.bmp'
+		icon_state="0,0"
+		density=1
+	arena
+		icon='arena.bmp'
+		icon_state="0,0"
+		density=1
+	house
+		icon='house1.bmp'
+		icon_state="0,0"
+		density=1
+	house_
+		icon='house.bmp'
+		icon_state="0,0"
+		density=1
+	between
+		icon='between.bmp'
+		icon_state="0,0"
+		density=0
+		layer=MOB_LAYER+13
+	sky
+		icon='clouds.bmp'
+		icon_state="0,0"
+		density=1
+	castle_floor
+		icon='turfs.dmi'
+		icon_state="castlefloor"
+		density=0
+	carpet
+		icon='turfs.dmi'
+		icon_state="carpet"
+		density=0
+	throne
+		icon='turfs.dmi'
+		icon_state="throne"
+		density=0
+	black
+		icon='turfs.dmi'
+		icon_state="black"
+		density=1
+	window
+		icon='turfs.dmi'
+		icon_state="window"
+		density=1
+	windowtop
+		icon='turfs.dmi'
+		icon_state="windowtop"
+		density=0
+		layer=MOB_LAYER+11
+	stonewall
+		icon='turfs.dmi'
+		icon_state="stonewall"
+		density=1
+	stonewallr
+		icon='turfs.dmi'
+		icon_state="revstonewall"
+		density=1
+	stoneturn
+		icon='turfs.dmi'
+		icon_state="stoneturn"
+		density=1
+	stoneturnr
+		icon='turfs.dmi'
+		icon_state="revstoneturn"
+		density=1
+	stoneturn_
+		icon='turfs.dmi'
+		icon_state="stoneturn1"
+		density=1
+	stoneturn_r
+		icon='turfs.dmi'
+		icon_state="revstoneturn1"
+		density=1
+	stoneturn__
+		icon='turfs.dmi'
+		icon_state="stoneturn2"
+		density=0
+		Enter()
+			if(usr.dir==1||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==2||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+	stoneturn__r
+		icon='turfs.dmi'
+		icon_state="revstoneturn2"
+		density=0
+		Enter()
+			if(usr.dir==1||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==2||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+	stoneside
+		icon='turfs.dmi'
+		icon_state="stoneside"
+		density=0
+		Enter()
+			if(usr.dir==EAST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==WEST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+	stonesider
+		icon='turfs.dmi'
+		icon_state="revstoneside"
+		density=0
+		Enter()
+			if(usr.dir==WEST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==EAST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+	stonetop
+		icon='turfs.dmi'
+		icon_state="stonetop"
+		density=0
+		Enter()
+			if(usr.dir==1||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==2||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+	stonetopr
+		icon='turfs.dmi'
+		icon_state="revstonetop"
+		density=0
+		Enter()
+			if(usr.dir==1||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==2||usr.dir==8||usr.dir==4)
+				return 1
+			else
+				return
+	stonetopturn
+		icon='turfs.dmi'
+		icon_state="stonetopturn"
+		density=0
+		Enter()
+			if(usr.dir==EAST||usr.dir==1)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==WEST||usr.dir==2)
+				return 1
+			else
+				return
+	stonetopturnr
+		icon='turfs.dmi'
+		icon_state="revstonetopturn"
+		density=0
+		Enter()
+			if(usr.dir==WEST||usr.dir==1)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==EAST||usr.dir==2)
+				return 1
+			else
+				return
+	metalfence
+		icon='turfs.dmi'
+		icon_state="metalfence"
+		density=0
+		layer=MOB_LAYER+11
+		Enter()
+			if(usr.dir==SOUTH||usr.dir==WEST||usr.dir==EAST)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==NORTH||usr.dir==EAST||usr.dir==WEST)
+				return 1
+			else
+				return
+	metalfencel
+		icon='turfs.dmi'
+		icon_state="metalfencel"
+		density=0
+		layer=MOB_LAYER+11
+		Enter()
+			if(usr.dir==WEST||usr.dir==NORTH||usr.dir==SOUTH)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==EAST||usr.dir==NORTH||usr.dir==SOUTH)
+				return 1
+			else
+				return
+	metalfencer
+		icon='turfs.dmi'
+		icon_state="metalfencer"
+		density=0
+		layer=MOB_LAYER+11
+		Enter()
+			if(usr.dir==EAST||usr.dir==NORTH||usr.dir==SOUTH)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==WEST||usr.dir==NORTH||usr.dir==SOUTH)
+				return 1
+			else
+				return
+	path
+		icon='turfs.dmi'
+		icon_state="path"
+		density=0
+	cityfloor
+		icon='turfs.dmi'
+		icon_state="cityfloor"
+		density=0
+	cityfloor_
+		icon='turfs.dmi'
+		icon_state="cityfloor1"
+		density=0
+	bench
+		icon='turfs.dmi'
+		icon_state="bench"
+		density=0
+	wall1l
+		icon='turfs.dmi'
+		icon_state="wall1l"
+		density=1
+	wall1c
+		icon='turfs.dmi'
+		icon_state="wall1c"
+		density=1
+	wall1r
+		icon='turfs.dmi'
+		icon_state="wall1r"
+		density=1
+	rock
+		icon='turfs.dmi'
+		icon_state="rock"
+		density=1
+	cliff
+		icon='turfs.dmi'
+		icon_state="cliff"
+		density=1
+	clifftr
+		icon='turfs.dmi'
+		icon_state="tr"
+		density=0
+	cliffr
+		icon='turfs.dmi'
+		icon_state="r"
+		density=0
+	cliffbr
+		icon='turfs.dmi'
+		icon_state="br"
+		density=1
+	clifftl
+		icon='turfs.dmi'
+		icon_state="tl"
+		density=0
+	cliffl
+		icon='turfs.dmi'
+		icon_state="l"
+		density=0
+	cliffbl
+		icon='turfs.dmi'
+		icon_state="bl"
+		density=1
+	cliffb
+		icon='turfs.dmi'
+		icon_state="b"
+		density=1
+	clifft
+		icon='turfs.dmi'
+		icon_state="t"
+		density=0
+	cliffm
+		icon='turfs.dmi'
+		icon_state="m"
+		density=0
+	mount
+		icon='turfs.dmi'
+		icon_state="mount"
+		density=1
+	mountm
+		icon='turfs.dmi'
+		icon_state="mountm"
+		density=1
+	mountbm
+		icon='turfs.dmi'
+		icon_state="mountbm"
+		density=1
+	mountbr
+		icon='turfs.dmi'
+		icon_state="mountbr"
+		density=1
+	mountbl
+		icon='turfs.dmi'
+		icon_state="mountbl"
+		density=1
+	mounttl
+		icon='turfs.dmi'
+		icon_state="mounttl"
+		density=1
+	mounttm
+		icon='turfs.dmi'
+		icon_state="mounttm"
+		density=1
+	mounttr
+		icon='turfs.dmi'
+		icon_state="mounttr"
+		density=1
+	mountl
+		icon='turfs.dmi'
+		icon_state="mountl"
+		density=1
+	mountr
+		icon='turfs.dmi'
+		icon_state="mountr"
+		density=1
+	castletop
+		icon='turfs.dmi'
+		icon_state="castletop"
+		density=0
+		layer=20
+	castletopl
+		icon='turfs.dmi'
+		icon_state="castletopl"
+		density=0
+		layer=20
+	castletopr
+		icon='turfs.dmi'
+		icon_state="castletopr"
+		density=0
+		layer=20
+	steps
+		icon='turfs.dmi'
+		icon_state="steps"
+		density=0
+	woodfloor_
+		icon='turfs.dmi'
+		icon_state="woodfloor1"
+		density=0
+	church
+		icon='church.bmp'
+		icon_state="0,0"
+		density=1
+	dresser
+		icon='dresser.bmp'
+		density=1
+	bookcase
+		icon='bookcase.bmp'
+		density=1
+	doorfloor
+		icon='turfs.dmi'
+		icon_state="doorfloor"
+		density=0
+	bed
+		icon='bed.bmp'
+		density=0
+	bed_bottom
+		icon='bedbottom.bmp'
+		density=0
+		layer=20
+	flower_bed
+		icon='flowerbed.bmp'
+		density=1
+	woodfloor
+		icon='turfs.dmi'
+		icon_state="woodfloor"
+		density=0
+	tooltable
+		icon='turfs.dmi'
+		icon_state="tooltable"
+		density=1
+	opendoorway
+		icon='turfs.dmi'
+		icon_state="opendoorway"
+		density=0
+		layer=MOB_LAYER+11
+	walllcorner
+		icon='turfs.dmi'
+		icon_state="walllcorner"
+		density=1
+	wallrcorner
+		icon='turfs.dmi'
+		icon_state="wallrcorner"
+		density=1
+	wallcenter
+		icon='turfs.dmi'
+		icon_state="wallcenter"
+		density=1
+	walltoplc
+		icon='turfs.dmi'
+		icon_state="walltoplc"
+		density=1
+		layer=MOB_LAYER+11
+	walltoprc
+		icon='turfs.dmi'
+		icon_state="walltoprc"
+		density=1
+		layer=MOB_LAYER+11
+	walltopltc
+		icon='turfs.dmi'
+		icon_state="walltopltc"
+		density=1
+		layer=MOB_LAYER+11
+	walltoprtc
+		icon='turfs.dmi'
+		icon_state="walltoprtc"
+		density=1
+		layer=MOB_LAYER+11
+	walltopcenter
+		icon='turfs.dmi'
+		icon_state="walltopcenter"
+		density=0
+		layer=MOB_LAYER+11
+	walldoortop
+		icon='turfs.dmi'
+		icon_state="walldoortop"
+		density=0
+		layer=MOB_LAYER+11
+	wlcspot
+		icon='turfs.dmi'
+		icon_state="lcspot"
+		density=0
+		layer=MOB_LAYER+11
+	wrcspot
+		icon='turfs.dmi'
+		icon_state="rcspot"
+		density=0
+		layer=MOB_LAYER+11
+	wtlcspot
+		icon='turfs.dmi'
+		icon_state="tlcspot"
+		density=0
+		layer=MOB_LAYER+11
+	wtrcspot
+		icon='turfs.dmi'
+		icon_state="trcspot"
+		density=0
+		layer=MOB_LAYER+11
+	walltoptop
+		icon='turfs.dmi'
+		icon_state="walltoptop"
+		density=1
+	walltopl
+		icon='turfs.dmi'
+		icon_state="walltopl"
+		density=1
+	walltopr
+		icon='turfs.dmi'
+		icon_state="walltopr"
+		density=1
+	blank
+		icon='turfs.dmi'
+		icon_state="black"
+		density=1
+		opacity=1
+	bricks
+		icon='turfs.dmi'
+		icon_state="bricks"
+		density=1
+	bricks_
+		icon='turfs.dmi'
+		icon_state="sidebricks"
+		density=1
+	bricks___
+		icon='turfs.dmi'
+		icon_state="bricks1"
+		density=1
+	brickstop
+		icon='turfs.dmi'
+		icon_state="brick1top"
+		density=1
+	stone
+		icon='turfs.dmi'
+		icon_state="stone"
+		density=0
+	stone_
+		icon='turfs.dmi'
+		icon_state="stone1"
+		density=0
+	dirt
+		icon='turfs.dmi'
+		icon_state="dirt"
+		density=0
+	pillar
+		icon='turfs.dmi'
+		icon_state="pillarb"
+		density=1
+	floor
+		icon='turfs.dmi'
+		icon_state="floor"
+		density=0
+	rocks
+		icon='turfs.dmi'
+		icon_state="rock"
+		density=0
+	rocks_
+		icon='turfs.dmi'
+		icon_state="rock1"
+		density=0
+	gatewalll
+		icon='turfs.dmi'
+		icon_state="gatewalll"
+		density=1
+	gatewallnub
+		icon='turfs.dmi'
+		icon_state="gatewallnub"
+		density=1
+		Enter()
+			if(usr.dir==WEST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==EAST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+	gatewallnubr
+		icon='turfs.dmi'
+		icon_state="gatewallnubr"
+		density=1
+		Enter()
+			if(usr.dir==EAST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==WEST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+	gatewallc
+		icon='turfs.dmi'
+		icon_state="gatewallc"
+		density=1
+	gatewallr
+		icon='turfs.dmi'
+		icon_state="gatewallr"
+		density=1
+	gatewalltl
+		icon='turfs.dmi'
+		icon_state="gatewalltl"
+		density=1
+		layer=MOB_LAYER+11
+		Enter()
+			if(usr.dir==WEST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==EAST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+	gatewalltr
+		icon='turfs.dmi'
+		icon_state="gatewalltr"
+		density=1
+		layer=MOB_LAYER+11
+		Enter()
+			if(usr.dir==EAST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+		Exit()
+			if(usr.dir==WEST||usr.dir==1||usr.dir==2)
+				return 1
+			else
+				return
+	gatewalltlc
+		icon='turfs.dmi'
+		icon_state="gatewalltlc"
+		density=1
+		layer=MOB_LAYER+11
+	gatewalltrc
+		icon='turfs.dmi'
+		icon_state="gatewalltrc"
+		density=1
+		layer=MOB_LAYER+11
+	gate
+		icon='turfs.dmi'
+		icon_state="gatel"
+		density=1
+		layer=MOB_LAYER+11
+	gate_
+		icon='turfs.dmi'
+		icon_state="gater"
+		density=1
+		layer=MOB_LAYER+11
+	citywall
+		icon='turfs.dmi'
+		icon_state="citywall"
+		density=1
+		layer=MOB_LAYER+11
+	citywall_
+		icon='turfs.dmi'
+		icon_state="citywallspot"
+		density=1
+		layer=MOB_LAYER+11
+	citywalltl
+		icon='turfs.dmi'
+		icon_state="citywalltl"
+		density=1
+		layer=MOB_LAYER+11
+	citywallt
+		icon='turfs.dmi'
+		icon_state="citywallt"
+		density=0
+		layer=MOB_LAYER+11
+	citywalltr
+		icon='turfs.dmi'
+		icon_state="citywalltr"
+		density=1
+		layer=MOB_LAYER+11
+	citywallblc
+		icon='turfs.dmi'
+		icon_state="citywallblc"
+		density=1
+		layer=MOB_LAYER+11
+	citywallbrc
+		icon='turfs.dmi'
+		icon_state="citywallbrc"
+		density=1
+		layer=MOB_LAYER+11
+	citywalltrc
+		icon='turfs.dmi'
+		icon_state="citywalltrc"
+		density=1
+		layer=MOB_LAYER+11
+	citywalltlc
+		icon='turfs.dmi'
+		icon_state="citywalltlc"
+		density=1
+		layer=MOB_LAYER+11
+	citywalll
+		icon='turfs.dmi'
+		icon_state="citywalll"
+		density=1
+		layer=MOB_LAYER+11
+	citywallr
+		icon='turfs.dmi'
+		icon_state="citywallr"
+		density=1
+		layer=MOB_LAYER+11
+	water
+		icon='turfs.dmi'
+		icon_state="water"
+		density=1
+	title
+		icon='title2.bmp'
+		icon_state="0,0"
+		density=1
+	tenkstitley
+		icon='tenkstitley.bmp'
+		icon_state="0,0"
+		density=1
+	tenkstitleg1
+		icon='tenkstitleg1.bmp'
+		icon_state="0,0"
+		density=1
+	tenkstitler
+		icon='tenkstitler.bmp'
+		icon_state="0,0"
+		density=1
+	tenkstitleg
+		icon='tenkstitleg.bmp'
+		icon_state="0,0"
+		density=1
+	tenkstitle
+		icon='tenkstitle.bmp'
+		icon_state="0,0"
+		density=1
+	titletext
+		icon='titletext.bmp'
+		icon_state="0,0"
+		density=1
+	table
+		icon='turfs.dmi'
+		icon_state="table"
+		density=1
+	turf
+		icon='turfs.dmi'
+		icon_state="turf"
+		density=0
+	table_
+		icon='turfs.dmi'
+		icon_state="table1"
+		density=1
+	table__
+		icon='turfs.dmi'
+		icon_state="table2"
+		density=1
+	chair
+		icon='turfs.dmi'
+		icon_state="chair"
+		density=0
+	innsign
+		icon='turfs.dmi'
+		icon_state="innsign"
+		layer=MOB_LAYER+11
+		density=1
+	pubsign
+		icon='turfs.dmi'
+		icon_state="pubsign"
+		layer=MOB_LAYER+11
+		density=1
+	weaponsign
+		icon='turfs.dmi'
+		icon_state="weaponsign"
+		layer=MOB_LAYER+11
+		density=1
+	armorsign
+		icon='turfs.dmi'
+		icon_state="armorsign"
+		layer=MOB_LAYER+11
+		density=1
+	itemsign
+		icon='turfs.dmi'
+		icon_state="itemsign"
+		layer=MOB_LAYER+11
+		density=1
+	roomblock
+		icon='turfs.dmi'
+		icon_state="invis"
+		density=0
+		Enter()
+			if(usr.tutcomplete==1)
+				return 1
+			else
+				usr.showtext="You arent finished in this room yet!~"
+				usr.talkbox()
+				usr.showtext()
+				return
+	goldroomblock
+		icon='turfs.dmi'
+		icon_state="invis"
+		density=0
+		Enter()
+			if(usr.gold==5)
+				return 1
+			else
+				usr.showtext="You need to buy some equipment first!~"
+				usr.talkbox()
+				usr.showtext()
+				return
+	door
+		icon='turfs.dmi'
+		icon_state="door1closed"
+		density=1
+		layer=MOB_LAYER+11
+		Entered()
+			sleep(8)
+			usr.loc=locate(src.newx,src.newy,src.newz)
+			usr.tutcomplete=0
+			if(usr.player2!=null)
+				usr.player2:loc=usr.loc
+				if(usr.player3!=null)
+					usr.player3:loc=usr.loc
+					if(usr.player4!=null)
+						usr.player4:loc=usr.loc
+			return
+		Click()
+			set src in oview(1)
+			if(src.icon_state=="door1open")
+				view(src)<<sound('close.wav')
+				src.icon_state="door1closed"
+				src.density=1
+				return
+			else
+				view(src)<<sound('open.wav')
+				src.icon_state="door1open"
+				src.density=0
+	doorway
+		icon='turfs.dmi'
+		icon_state="opendoorway"
+		density=0
+		layer=MOB_LAYER+11
+		Entered()
+			sleep(8)
+			usr.loc=locate(src.newx,src.newy,src.newz)
+			usr.tutcomplete=0
+			if(usr.player2!=null)
+				usr.player2:loc=usr.loc
+				if(usr.player3!=null)
+					usr.player3:loc=usr.loc
+					if(usr.player4!=null)
+						usr.player4:loc=usr.loc
+			return
+	doorfloor1
+		icon='turfs.dmi'
+		icon_state="doorfloor1"
+	doornul
+		icon='turfs.dmi'
+		icon_state="door1closed"
+		density=1
+		layer=MOB_LAYER+11
+		Click()
+			set src in oview(1)
+			if(src.icon_state=="door1open")
+				view(src)<<sound('close.wav')
+				src.icon_state="door1closed"
+				src.density=1
+				return
+			else
+				view(src)<<sound('open.wav')
+				src.icon_state="door1open"
+				src.density=0
+	textwindows
+		layer=MOB_LAYER+11
+		bblank
+			icon='hud.dmi'
+			icon_state="bblank"
+			density=1
+		rblank
+			icon='hud.dmi'
+			icon_state="rblank"
+			density=1
+		lblank
+			icon='hud.dmi'
+			icon_state="lblank"
+			density=1
+		tblank
+			icon='hud.dmi'
+			icon_state="tblank"
+			density=1
+		tl
+			icon='hud.dmi'
+			icon_state="tl"
+			density=1
+		rm
+			icon='hud.dmi'
+			icon_state="rm"
+			density=1
+		_
+			icon='hud.dmi'
+			icon_state=""
+			density=1
+		lm
+			icon='hud.dmi'
+			icon_state="lm"
+			density=1
+		lall
+			icon='hud.dmi'
+			icon_state="lall"
+			density=1
+		tm
+			icon='hud.dmi'
+			icon_state="tm"
+			density=1
+		mall
+			icon='hud.dmi'
+			icon_state="mall"
+			density=1
+		tr
+			icon='hud.dmi'
+			icon_state="tr"
+			density=1
+		rall
+			icon='hud.dmi'
+			icon_state="rall"
+			density=1
+		bl
+			icon='hud.dmi'
+			icon_state="bl"
+			density=1
+		bm
+			icon='hud.dmi'
+			icon_state="bm"
+			density=1
+		br
+			icon='hud.dmi'
+			icon_state="br"
+			density=1
+
+//objs
+obj/examinable
+	verb
+		Examine()
+			set src in oview(1)
+			if(usr.talking==0)
+				usr.showtext=src.info
+				usr.talkbox()
+				usr.showtext()
+obj/examinable
+	Sign
+		icon='turfs.dmi'
+		icon_state="sign"
+		density=1
+	Sign_
+		icon='turfs.dmi'
+		icon_state="sign1"
+		density=1
+	null
+		icon='objs.dmi'
+	Fire
+		icon='turfs.dmi'
+		icon_state="fire"
+		density=1
+		info="A nice warm fire~"
+	Caged_Monster
+		icon='mobs.dmi'
+		icon_state="cagedmonster"
+		density=1
+		info="Looks like they caught a fire dragon... Dont know how safe this is~"
+	Barrel
+		icon='turfs.dmi'
+		icon_state="barrel"
+		density=1
+		info="Just an empty barrel~"
+	Pot
+		icon='turfs.dmi'
+		icon_state="pot"
+		density=1
+		info="A dusty old pot~"
+	Bucket
+		icon='turfs.dmi'
+		icon_state="bucket"
+		density=1
+		info="Hmm... just an empty bucket~"
+	Crate
+		icon='turfs.dmi'
+		icon_state="crate"
+		density=1
+		info="A wooden crate~"
+	Armor
+		icon='turfs.dmi'
+		icon_state="armor"
+		density=1
+		info="A nice suit of armor~"
+obj
+	humandescription
+		density=1
+		icon='humandescription.bmp'
+		icon_state="0,0"
+//Vars
+var/playerlist=new/list()
+var/banned=new/list()
+var/maxplayers=0
+var/totalplayers=0
+var/multikeying="On"
+var/host="Nobody"
+var/statusnote
+mob/var/npccontrol=0
+mob/var/tempskillname=""
+mob/var/playerdescription=""
+mob/var/guardianangel=0
+mob/var/gmjob
+mob/var/pvp=0
+mob/var/hiding=0
+mob/var/oocon=1
+mob/var/respx=29
+mob/var/respy=18
+mob/var/respz=3
+mob/var/tauntedby
+mob/var/passports=new/list()
+mob/var/moviesseen=new/list()
+mob/var/shopstock=new/list()
+mob/var/spells=new/list()
+mob/var/inventory=new/list()
+mob/var/fcalls=new/list()
+mob/var/techs=new/list()
+mob/var/acted=new/list()
+mob/var/ports=new/list()
+mob/var/saycount=0
+mob/var/logedoutinbattle=0
+mob/var/shoping=0
+mob/var/firstmovieseen=0
+mob/var/maxmonsterlevel=1
+mob/var/minmonsterlevel=3
+mob/var/monsterleveltype="Newbie"
+mob/var/loading=0
+mob/var/owner="this is not a possible owner!"
+mob/var/lastsay="Poink"
+mob/var/lastlastsay="poink"
+mob/var/autosave=0
+mob/var/mainx=3
+mob/var/mainy=2
+mob/var/pvp1
+mob/var/pvp2
+mob/var/pvp3
+mob/var/pvp4
+mob/var/pvp5
+mob/var/pvp6
+mob/var/pvp7
+mob/var/pvp8
+mob/var/paralyzed=0
+mob/var/stopped=0
+mob/var/ghair=0
+mob/var/rhair=0
+mob/var/bhair=0
+mob/var/storypoint="Heading to Aulderaun to warn the King"
+mob/var/battleset
+mob/var/maxenemies=0
+mob/var/setenemy1
+mob/var/setenemy2
+mob/var/setenemy3
+mob/var/setenemy4
+mob/var/savedplayer1
+mob/var/savedplayer2
+mob/var/savedplayer3
+mob/var/savedplayer4
+mob/var/savedplayer5
+mob/var/savedplayer6
+mob/var/savedplayer7
+mob/var/savedplayer8
+mob/var/partner
+mob/var/setuppartner
+mob/var/hairover
+mob/var/damageshow=0
+mob/var/poisoned=0
+mob/var/healshow=0
+mob/var/newx=7
+mob/var/newy=7
+mob/var/newz=1
+mob/var/saying=0
+mob/var/locked=1
+mob/var/iconx=0
+mob/var/icony=0
+mob/var/sex
+mob/var/tutcomplete=0
+mob/var/firstpos=0
+mob/var/number=0
+mob/var/cancast=0
+mob/var/race
+mob/var/hair="Bald"
+mob/var/numbercheck=0
+mob/var/hudy=0
+mob/var/hudxpix=0
+mob/var/hudypix=0
+mob/var/party
+mob/var/showtext="~"
+mob/var/showtext2="~"
+mob/var/showtext3="~"
+mob/var/showtext4="~"
+mob/var/showtext5="~"
+mob/var/showtext6="~"
+mob/var/showtext7="~"
+mob/var/showtext8="~"
+mob/var/showtext9="~"
+mob/var/safe=1
+mob/var/playsound
+mob/var/target
+mob/var/music=1
+mob/var/song
+mob/var/textspeed=0
+mob/var/steps=10
+mob/var/newenemy
+mob/var/hudx=1
+mob/var/enemies=0
+mob/var/class
+mob/var/GM=0
+mob/var/mute=0
+mob/var/movable=0
+mob/var/lastx=7
+mob/var/lasty=7
+mob/var/lastz=3
+mob/var/talking=0
+mob/var/battlefield
+mob/var/gone=0
+mob/var/turn=0
+mob/var/attacker
+mob/var/player2
+mob/var/player3
+mob/var/player4
+mob/var/player5
+mob/var/player6
+mob/var/player7
+mob/var/player8
+mob/var/partyleader
+mob/var/targeting
+mob/var/guild
+mob/var/description="Player"
+mob/var/chartype="Player"
+obj/var/info="Hmm... Nothing interesting here~"
+obj/var/battleuseable="No"
+obj/var/manacost=5
+obj/var/value=0
+obj/var/levelrequired=0
+turf/var/newx=7
+turf/var/newy=7
+turf/var/newz=2
+//equipment vars
+mob/var/weapontype
+mob/var/underwear
+mob/var/pants
+mob/var/hands
+mob/var/armor
+mob/var/shield
+mob/var/weapon
+mob/var/head
+mob/var/acc
+mob/var/feet
+mob/var/underwearoverlay
+mob/var/pantsoverlay
+mob/var/handsoverlay
+mob/var/armoroverlay
+mob/var/shieldoverlay
+mob/var/weaponoverlay
+mob/var/headoverlay
+mob/var/accoverlay
+mob/var/feetoverlay
+obj/var/weapontype
+obj/var/ficon
+obj/var/micon
+obj/var/strup=0
+obj/var/defup=0
+obj/var/agiup=0
+obj/var/dexup=0
+obj/var/mgcup=0
+obj/var/mgcdefup=0
+var/const/underwearlayer=MOB_LAYER+1
+var/const/feetlayer=MOB_LAYER+2
+var/const/pantslayer=MOB_LAYER+3
+var/const/handslayer=MOB_LAYER+4
+var/const/armorlayer=MOB_LAYER+5
+var/const/shieldlayer=MOB_LAYER+6
+var/const/weaponlayer=MOB_LAYER+6
+var/const/hairlayer=MOB_LAYER+7
+var/const/headlayer=MOB_LAYER+8
+var/const/acclayer=MOB_LAYER+9
+var/const/toplayer=MOB_LAYER+10
+//stats vars
+mob/var/hp=125
+mob/var/mhp=125
+mob/var/mp=25
+mob/var/mmp=25
+mob/var/cp=(-1)
+mob/var/str=10
+mob/var/mstr=10
+mob/var/mgc=10
+mob/var/mmgc=10
+mob/var/mgcdef=5
+mob/var/mmgcdef=5
+mob/var/def=5
+mob/var/mdef=5
+mob/var/agi=2
+mob/var/magi=2
+mob/var/dex=2
+mob/var/mdex=2
+mob/var/gold=1
+mob/var/level=1
+mob/var/classlevel=1
+mob/var/classexp=0
+mob/var/classnexp=10
+mob/var/exp=0
+mob/var/nexp=100
+mob/var/expg=0
+mob/var/goldg=0
+//stat gains
+mob/var/minhpup=10
+mob/var/maxhpup=15
+mob/var/minmpup=1
+mob/var/maxmpup=3
+mob/var/mindefup=2
+mob/var/maxdefup=7
+mob/var/minstrup=2
+mob/var/maxstrup=7
+mob/var/minmgcup=1
+mob/var/maxmgcup=3
+mob/var/minmgcdefup=1
+mob/var/maxmgcdefup=3
+mob/var/minagiup=2
+mob/var/maxagiup=7
+mob/var/mindexup=2
+mob/var/maxdexup=7
+
+
+//procs
+mob/proc/talkbox()
+	new/obj/hud/battle/tl(src.client)
+	newx=2
+	loop1
+	new/obj/hud/battle/tm(src.client)
+	new/obj/hud/battle/bm(src.client)
+	newx+=1
+	if(newx<13)
+		goto loop1
+	new/obj/hud/battle/tr(src.client)
+	new/obj/hud/battle/bl(src.client)
+	new/obj/hud/battle/br(src.client)
+mob/proc/showtext(/**/)
+	src=usr
+	usr=src
+	src.talking=1
+	src.movable=1
+	src.number=0
+	src.numbercheck=0
+	src.hudxpix=-8
+	src.hudypix=-8
+	src.hudx=1
+	src.firstpos=0
+	thingerstart
+	if(src==null||usr==null||src.showtext==null)
+		return
+	var/obj/N=new/obj/hud/battle/character
+	src.firstpos+=1
+	src.hudxpix+=8
+	var/letter=copytext(src.showtext,src.firstpos,src.firstpos+1)
+	if(letter=="~")
+		goto end
+	N.icon_state=letter
+	src.client.screen+=N
+	src.number+=1
+	if(src.number==17)
+		if(src.numbercheck==0)
+			src.hudx+=8
+		else
+			src.firstpos-=1
+			src.hudx+=4
+	if(src.number==18)
+		if(src.numbercheck==0)
+			src.firstpos-=1
+			src.hudx-=4
+	if(src.number==34)
+		if(src.numbercheck==0)
+			src.hudx+=8
+		else
+			src.firstpos-=1
+			src.hudx+=4
+	if(src.number==35)
+		if(src.numbercheck==0)
+			src.firstpos-=1
+			src.hudx-=4
+	if(src.hudxpix==136)
+		src.hudxpix=0
+	if(src.number==42)
+		if(src.numbercheck==0)
+			src.hudx=1
+			src.hudxpix=0
+			src.hudypix-=20
+			src.number=0
+			src.numbercheck=1
+	if(src.number>=100)
+		return
+	if(letter!=" ")
+		sleep(src.textspeed)
+	goto thingerstart
+	end
+	new/obj/hud/battle/next(src.client)
+	return
+
+mob/proc/battletalkbox()
+	usr=src
+	new/obj/hud/battle/topmen/lall(src.client)
+	usr.newx=2
+	loop1
+	new/obj/hud/battle/topmen/mall(src.client)
+	usr.newx+=1
+	if(usr.newx<13)
+		goto loop1
+	new/obj/hud/battle/topmen/rall(src.client)
+
+mob/proc/battleplayershowtext(/**/)
+	src.talking=1
+	src.movable=1
+	src.number=0
+	src.numbercheck=0
+	src.hudx=1
+	src.hudxpix=-8
+	src.hudypix=8
+	src.firstpos=0
+	thingerstart
+	if(src==null||usr==null||src.showtext==null)
+		return
+	var/obj/N=new/obj/hud/battle/topmen/battlecharacter
+	src.firstpos+=1
+	src.hudxpix+=8
+	src.showtext=src.partyleader:showtext
+	var/letter=copytext(src.showtext,src.firstpos,src.firstpos+1)
+	if(letter=="~")
+		goto end
+	N.icon_state=letter
+	src.client.screen+=N
+	src.number+=1
+	if(src.number==17)
+		if(src.numbercheck==0)
+			src.hudx+=8
+		else
+			src.firstpos-=1
+			src.hudx+=4
+	if(src.number==18)
+		if(src.numbercheck==0)
+			src.firstpos-=1
+			src.hudx-=4
+	if(src.number==34)
+		if(src.numbercheck==0)
+			src.hudx+=8
+		else
+			src.firstpos-=1
+			src.hudx+=4
+	if(src.number==35)
+		if(src.numbercheck==0)
+			src.firstpos-=1
+			src.hudx-=4
+	if(src.hudxpix==136)
+		src.hudxpix=0
+	if(src.number==42)
+		if(src.numbercheck==0)
+			src.hudx=1
+			src.hudxpix=0
+			src.hudypix-=20
+			src.number=0
+			src.numbercheck=1
+	if(src.number>=100)
+		return
+	goto thingerstart
+	end
+	return
+
+mob/proc/battleshowtext(/**/)
+	src=src.partyleader
+	usr=src
+	goto starthere
+	playerpicker
+	if(src==src.partyleader&&src.partyleader:player2!=null)
+		src=src.partyleader:player2
+		usr=src
+	else
+		if(src==src.partyleader:player2&&src.partyleader:player3!=null)
+			src=src.partyleader:player3
+			usr=src
+		else
+			if(src==src.partyleader:player3&&src.partyleader:player4!=null)
+				src=src.partyleader:player4
+				usr=src
+			else
+				return
+	starthere
+	if(src==null||usr==null||src.showtext==null)
+		return
+	if(src!=null)
+		if(!src.key)
+			goto end
+		src.talking=1
+		src.movable=1
+		usr.number=0
+		usr.numbercheck=0
+		usr.hudx=1
+		usr.hudxpix=-8
+		usr.hudypix=8
+		usr.firstpos=0
+		thingerstart
+		if(src==null)
+			goto playerpicker
+		if(usr==null||src.showtext==null)
+			return
+		var/obj/N=new/obj/hud/battle/battlecharacter
+		usr.firstpos+=1
+		usr.hudxpix+=8
+		usr.showtext=usr.partyleader:showtext
+		var/letter=copytext(usr.showtext,usr.firstpos,usr.firstpos+1)
+		if(letter=="~")
+			goto end
+		N.icon_state=letter
+		usr.client.screen+=N
+		usr.number+=1
+		if(usr.number==17)
+			if(usr.numbercheck==0)
+				usr.hudx+=8
+			else
+				usr.firstpos-=1
+				usr.hudx+=4
+		if(usr.number==18)
+			if(usr.numbercheck==0)
+				usr.firstpos-=1
+				usr.hudx-=4
+		if(usr.number==34)
+			if(usr.numbercheck==0)
+				usr.hudx+=8
+			else
+				usr.firstpos-=1
+				usr.hudx+=4
+		if(usr.number==35)
+			if(usr.numbercheck==0)
+				usr.firstpos-=1
+				usr.hudx-=4
+		if(usr.hudxpix==136)
+			usr.hudxpix=0
+		if(usr.number==42)
+			if(usr.numbercheck==0)
+				usr.hudx=1
+				usr.hudxpix=0
+				usr.hudypix-=20
+				usr.number=0
+				usr.numbercheck=1
+		if(usr.number>=100)
+			return
+		goto thingerstart
+		end
+		goto playerpicker
+		return
