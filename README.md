@@ -20,7 +20,7 @@ Preserved in beta testing.
 | **Contents** | 15 source files · 1 map · 114 icon sheets · 32 sounds |
 
 **Browse it with sprite previews and in-page file viewing:**
-https://archive.atomixentertainment.org/celestial-chaos-2
+https://atomixentertainment.org/celestial-chaos-2
 
 Part of a [93-project archive of publicly released BYOND / Dream Maker game source](https://github.com/dreamhub-archive), preserved so it stays available.
 
